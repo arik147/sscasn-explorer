@@ -227,12 +227,12 @@ export default function FormasiExplorer() {
     setPage(1);
   };
 
-  const applyIlkomPreset = () => {
+  const applyMajorPreset = (jurusan: string) => {
     setFilters({
       ...INITIAL_FILTERS,
       pengadaan: "CPNS",
       formasi: "UMUM",
-      jurusan: "S-1 ILMU KOMPUTER",
+      jurusan,
       jurusanExact: true,
     });
     setPage(1);
@@ -394,12 +394,29 @@ export default function FormasiExplorer() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={applyIlkomPreset}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 ring-1 ring-sky-200/80 transition hover:bg-sky-100"
-              >
-                <span>Preset:</span> CPNS Umum &bull; S-1 Ilmu Komputer
-              </button>
+              {[
+                { label: "S-1 Ilmu Komputer", value: "S-1 ILMU KOMPUTER" },
+                { label: "S-1 Teknik Sipil", value: "S-1 TEKNIK SIPIL" },
+              ].map((preset) => {
+                const isActive =
+                  filters.pengadaan === "CPNS" &&
+                  filters.formasi === "UMUM" &&
+                  filters.jurusan.toUpperCase() === preset.value &&
+                  filters.jurusanExact;
+                return (
+                  <button
+                    key={preset.value}
+                    onClick={() => applyMajorPreset(preset.value)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ring-1 transition ${
+                      isActive
+                        ? "bg-sky-600 text-white ring-sky-600"
+                        : "bg-sky-50 text-sky-700 ring-sky-200/80 hover:bg-sky-100"
+                    }`}
+                  >
+                    <span>Preset:</span> CPNS Umum &bull; {preset.label}
+                  </button>
+                );
+              })}
               <button
                 onClick={() => setShowAdvanced((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ring-1 transition ${
