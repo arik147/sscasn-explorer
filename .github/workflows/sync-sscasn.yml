@@ -1,0 +1,37 @@
+name: Sync SSCASN Formasi Data
+
+on:
+  schedule:
+    # Berjalan setiap 6 jam sekali (00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch and compact SSCASN data
+        run: npm run sync
+
+      - name: Commit and push if data changed
+        run: |
+          if git diff --quiet public/data/spf-compact.json; then
+            echo "No changes in formasi data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/spf-compact.json
+          git commit -m "chore(data): sync latest SSCASN formasi data"
+          git push

@@ -1,11 +1,21 @@
 # SSCASN Explorer
 
-Aplikasi web **Next.js (App Router) + TypeScript + Tailwind CSS** untuk mencari, menyaring, dan mengekspor seluruh formasi CASN (CPNS & PPPK) dari portal SSCASN BKN (`https://api-rekrutmen.bkn.go.id/portal/api/spf`).
+Aplikasi web **Next.js (App Router) + TypeScript + Tailwind CSS** untuk mencari, menyaring, dan mengekspor seluruh formasi CASN (CPNS & PPPK) dari portal SSCASN BKN.
+
+## Arsitektur Sinkronisasi Data (Hemat & Anti-DDoS)
+- **Vercel Edge CDN (`public/data/spf-compact.json`):** Pengunjung web membaca file JSON terkompresi langsung dari CDN Vercel, sehingga tidak menimbulkan traffic berlebih ke server BKN saat banyak pengguna mengakses web.
+- **GitHub Actions Terjadwal (`.github/workflows/sync-sscasn.yml`):** Berjalan otomatis setiap **6 jam sekali** (atau manual via tombol **Run workflow** di tab *Actions* GitHub) untuk memeriksa `/portal/api/event` dan `/portal/api/spf/:event_id`. File hanya di-commit ulang jika *content hash* berubah.
+- **Sync Lokal Cadangan (`npm run sync`):** Jika ingin memperbarui data langsung dari komputer Anda:
+  ```bash
+  npm run sync
+  git add public/data/spf-compact.json
+  git commit -m "chore(data): sync latest SSCASN formasi data"
+  git push
+  ```
 
 ## Fitur Utama
-- **Live API Proxy + ISR Caching (`/api/formasi`):** Mengambil data terbaru dari BKN dengan cache 15 menit di server/Vercel Edge (`revalidate = 900`) dan fallback otomatis ke snapshot lokal (`src/data/fallback-spf.json`) jika API BKN sedang sibuk.
 - **Filter Lengkap:** Jenis Pengadaan, Jenis Formasi, Jenjang Pendidikan, Jurusan (+ *exact match*), Instansi, Jabatan, Lokasi, Kata Kunci Bebas, Gaji Minimal, Usia Pelamar, dan Formasi Disabilitas.
-- **Performa Optimal:** Payload terkompresi/deduplikasi persyaratan, *deferred filtering*, dan pagination 50/100/200 baris.
+- **Responsif Mobile & Desktop:** Tampilan kartu interaktif di layar HP dan tabel lengkap di tablet/desktop.
 - **Export CSV:** Unduh hasil filter ke format `.csv` (UTF-8 BOM, siap buka di Microsoft Excel).
 
 ## Menjalankan Secara Lokal
@@ -16,16 +26,3 @@ npm run dev
 ```
 
 Buka [http://localhost:3000](http://localhost:3000).
-
-## Push ke GitHub & Deploy ke Vercel
-
-1. Inisialisasi Git & push ke repositori GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: initial SSCASN Explorer Next.js app"
-   git branch -M main
-   git remote add origin https://github.com/<username>/<repo-name>.git
-   git push -u origin main
-   ```
-2. Buka [vercel.com/new](https://vercel.com/new), pilih repositori GitHub tersebut, lalu klik **Deploy** (konfigurasi Next.js terdeteksi otomatis, tidak perlu environment variable khusus).

@@ -32,8 +32,9 @@ export default function FormasiExplorer() {
 
   const deferredFilters = useDeferredValue(filters);
 
-  const fetchFormasi = useCallback(async () => {
-    const res = await fetch("/api/formasi");
+  const fetchFormasi = useCallback(async (bustCache = false) => {
+    const url = bustCache ? `/data/spf-compact.json?t=${Date.now()}` : "/data/spf-compact.json";
+    const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as FormasiPayload;
   }, []);
@@ -42,7 +43,7 @@ export default function FormasiExplorer() {
     setLoading(true);
     setError(null);
     try {
-      const json = await fetchFormasi();
+      const json = await fetchFormasi(true);
       setPayload(json);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memuat data formasi.");
@@ -271,20 +272,16 @@ export default function FormasiExplorer() {
 
           <div className="flex items-center gap-2.5">
             {payload && (
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${
-                  payload.source === "live"
-                    ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                    : "bg-amber-50 text-amber-700 ring-amber-200"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    payload.source === "live" ? "bg-emerald-500" : "bg-amber-500"
-                  }`}
-                />
-                {payload.source === "live" ? "Live BKN" : "Snapshot"} &bull;{" "}
-                {payload.total.toLocaleString("id-ID")}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="hidden sm:inline">Update</span>{" "}
+                {new Date(payload.fetchedAt).toLocaleString("id-ID", {
+                  day: "2-digit",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}{" "}
+                &bull; {payload.total.toLocaleString("id-ID")}
               </span>
             )}
             <button
